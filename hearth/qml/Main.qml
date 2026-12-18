@@ -1088,7 +1088,7 @@ ApplicationWindow {
                     id: endpoint
                     width: parent.width
                     color: "white"
-                    placeholderText: "https://api.x.ai/v1"
+                    placeholderText: "https://api.grok.com/v1"
                     background: Rectangle { radius: 8; color: "#1C1C22" }
                     leftPadding: 10
                 }

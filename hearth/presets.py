@@ -8,7 +8,7 @@ PRESETS = [
     {
         "id": "grok",
         "name": "Grok",
-        "base": "https://api.x.ai/v1",
+        "base": "https://api.grok.com/v1",
         "needs_key": False,
         "optional": True,
         "hint": "Sign in with Grok, or paste an API key.",
