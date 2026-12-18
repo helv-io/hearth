@@ -12,8 +12,19 @@ import os
 from hearth.paths import cache_dir, config_dir
 from hearth.presets import by_id, match_base
 
-DEFAULT_BASE = "https://api.x.ai/v1"
+DEFAULT_BASE = "https://api.grok.com/v1"
 DEFAULT_PROVIDER = "grok"
+
+# The public Grok API moved from api.x.ai to api.grok.com. A saved copy of the old
+# address is read as the new one; any other address the person typed stays as is.
+OLD_GROK_BASES = frozenset({"https://api.x.ai", "https://api.x.ai/v1"})
+
+
+def migrate_base(base_url: str) -> str:
+    """The new Grok API address when base_url is the old api.x.ai one, else base_url."""
+    if (base_url or "").strip().rstrip("/").lower() in OLD_GROK_BASES:
+        return DEFAULT_BASE
+    return base_url
 
 
 def _settings_path():
@@ -34,7 +45,7 @@ def load() -> dict:
             stored = {}
         if isinstance(stored, dict):
             if isinstance(stored.get("base_url"), str) and stored["base_url"].strip():
-                data["base_url"] = stored["base_url"].strip()
+                data["base_url"] = migrate_base(stored["base_url"].strip())
             if isinstance(stored.get("model"), str) and stored["model"].strip():
                 data["model"] = stored["model"].strip()
             provider = stored.get("provider")
@@ -58,7 +69,7 @@ def load() -> dict:
 
 def save(base_url: str, model: str, key: str | None, forget_key: bool = False, provider: str = DEFAULT_PROVIDER) -> dict:
     provider = by_id(provider)["id"]
-    base_url = (base_url or "").strip().rstrip("/")
+    base_url = migrate_base((base_url or "").strip()).rstrip("/")
     if not base_url and provider != "custom":
         base_url = by_id(provider)["base"]
     model = (model or "").strip()
@@ -80,7 +91,7 @@ def _models_path():
 
 
 def _endpoint(base_url: str) -> str:
-    return (base_url or "").strip().rstrip("/").lower()
+    return migrate_base(base_url or "").strip().rstrip("/").lower()
 
 
 def remember_models(base_url: str, models: list[str]) -> None:
@@ -109,4 +120,4 @@ def _all_models() -> dict:
         return {}
     if not isinstance(stored, dict):
         return {}
-    return {key: [str(n) for n in value] for key, value in stored.items() if isinstance(value, list)}
+    return {_endpoint(key): [str(n) for n in value] for key, value in stored.items() if isinstance(value, list)}

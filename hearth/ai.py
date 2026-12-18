@@ -293,7 +293,7 @@ def _build(base_url, key, path, body, oauth, anthropic, stream=False) -> Request
             headers["x-api-key"] = key
     elif key:
         headers["Authorization"] = "Bearer " + key
-    if oauth and _host(url).endswith("grok.com"):
+    if oauth and _host(url).endswith("grok.com") and _host(url) != "api.grok.com":
         headers.update(CLI_HEADERS)
     return Request(url, data=data, headers=headers, method="GET" if data is None else "POST")
 

@@ -72,6 +72,7 @@ class AnthropicTests(unittest.TestCase):
     def test_cli_headers_are_only_for_the_grok_host(self):
         self.assertTrue(ai._host(grok_sso.FALLBACK_BASE).endswith("grok.com"))
         self.assertFalse(ai._host("https://api.x.ai/v1").endswith("grok.com"))
+        self.assertEqual(ai._host("https://api.grok.com/v1"), "api.grok.com")
         self.assertTrue(ai._fallback_status(RuntimeError("The model endpoint returned 403. no")))
         self.assertFalse(ai._fallback_status(RuntimeError("The model endpoint returned 401. no")))
 

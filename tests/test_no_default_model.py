@@ -65,6 +65,30 @@ class SettingsTests(Home):
         self.write_settings(provider="grok", base_url="https://api.x.ai/v1", model="grok-4.7")
         self.assertEqual(settings.load()["model"], "grok-4.7")
 
+    def test_the_old_grok_address_moves_to_api_grok_com(self):
+        for old in ("https://api.x.ai/v1", "https://api.x.ai", "https://api.x.ai/v1/", "HTTPS://API.X.AI/v1"):
+            self.write_settings(provider="grok", base_url=old, model="grok-4.7")
+            loaded = settings.load()
+            self.assertEqual(loaded["base_url"], "https://api.grok.com/v1", old)
+            self.assertEqual(loaded["provider"], "grok", old)
+            self.assertEqual(loaded["model"], "grok-4.7", old)
+
+    def test_a_custom_address_is_left_alone(self):
+        for custom in ("https://api.x.ai/v2", "https://proxy.example/api.x.ai/v1", "http://127.0.0.1:8080/v1"):
+            self.write_settings(provider="custom", base_url=custom, model="m")
+            self.assertEqual(settings.load()["base_url"], custom)
+
+    def test_saving_the_old_grok_address_stores_the_new_one(self):
+        settings.save("https://api.x.ai/v1", "grok-4.7", None, provider="grok")
+        stored = json.loads((self.home / "settings.json").read_text(encoding="utf-8"))
+        self.assertEqual(stored["base_url"], "https://api.grok.com/v1")
+
+    def test_the_model_list_kept_under_the_old_grok_address_is_still_found(self):
+        settings.remember_models("https://api.x.ai/v1", ["grok-4.7"])
+        self.assertEqual(settings.last_models("https://api.grok.com/v1"), ["grok-4.7"])
+        (self.home / "models.json").write_text(json.dumps({"https://api.x.ai/v1": ["grok-4.6"]}), encoding="utf-8")
+        self.assertEqual(settings.last_models("https://api.grok.com/v1"), ["grok-4.6"])
+
     def test_a_pick_is_remembered(self):
         settings.save(OPENAI, "picked-one", None, provider="openai")
         self.assertEqual(settings.load()["model"], "picked-one")
@@ -72,7 +96,7 @@ class SettingsTests(Home):
     def test_the_last_list_is_kept_per_endpoint(self):
         settings.remember_models(OPENAI, ["b", "a", "a"])
         self.assertEqual(settings.last_models(OPENAI + "/"), ["a", "b"])
-        self.assertEqual(settings.last_models("https://api.x.ai/v1"), [])
+        self.assertEqual(settings.last_models("https://api.grok.com/v1"), [])
 
     def test_an_empty_list_never_replaces_a_good_one(self):
         settings.remember_models(OPENAI, ["a"])

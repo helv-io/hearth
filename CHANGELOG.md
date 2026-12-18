@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.8 - 2026-12-17
+
+The Grok endpoint moved to its new address.
+
+- Grok now uses `https://api.grok.com/v1` instead of `https://api.x.ai/v1`. A saved setting that still holds the old address moves to the new one on its own, and the model list kept for it is still found. Any other address you typed stays as it is.
+
 ## 0.6.7 - 2026-10-27
 
 Hearth has a new icon.
